@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Viva Prep – Employee Onboarding Automation Using ServiceNow</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;600&display=swap');
+
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --card: #1c2230;
+    --border: #30363d;
+    --accent: #e8a020;
+    --accent2: #3fb950;
+    --accent3: #58a6ff;
+    --danger: #f85149;
+    --text: #e6edf3;
+    --muted: #8b949e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 400;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  header {
+    background: linear-gradient(135deg, #0d1117 0%, #1a2233 50%, #0d1117 100%);
+    border-bottom: 2px solid var(--accent);
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 50% 50%, rgba(232,160,32,0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  header .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #000;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.5rem, 4vw, 2.6rem);
+    font-weight: 900;
+    color: var(--text);
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+  }
+  header h1 span { color: var(--accent); }
+  header p {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+    padding: 1.2rem 1rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  nav a:hover { color: var(--accent); border-color: var(--accent); background: rgba(232,160,32,0.08); }
+
+  main { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  section { margin-bottom: 3rem; }
+  
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--accent);
+    border-left: 4px solid var(--accent);
+    padding-left: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--accent3);
+    margin-bottom: 0.6rem;
+  }
+  .card p, .card li { color: #cdd9e5; font-size: 0.95rem; }
+  .card ul { padding-left: 1.2rem; }
+  .card li { margin-bottom: 0.3rem; }
+
+  /* Project overview big card */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  @media(max-width: 600px) { .overview-grid { grid-template-columns: 1fr; } }
+  
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem 1.5rem;
+    border-left: 3px solid var(--accent2);
+  }
+  .stat-card .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .stat-card .value { font-size: 1rem; font-weight: 600; color: var(--text); margin-top: 0.2rem; }
+
+  /* Terms */
+  .term-grid {
+    display: grid;
+    gap: 0.8rem;
+  }
+  .term-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.3rem;
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+  @media(max-width: 600px) { .term-item { grid-template-columns: 1fr; } }
+  .term-name {
+    font-weight: 600;
+    color: var(--accent);
+    font-size: 0.9rem;
+  }
+  .term-def { color: #cdd9e5; font-size: 0.9rem; }
+
+  /* Diagram explanations */
+  .diagram-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1.2rem;
+    border-top: 3px solid var(--accent3);
+  }
+  .diagram-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    color: var(--accent3);
+    margin-bottom: 0.8rem;
+  }
+  .diagram-card p { color: #cdd9e5; font-size: 0.93rem; margin-bottom: 0.5rem; }
+  .diagram-card .bullet { color: var(--accent2); font-weight: bold; }
+
+  /* Questions */
+  .q-group { margin-bottom: 1.5rem; }
+  .q-group-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.8rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .question {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 0.7rem;
+    overflow: hidden;
+  }
+  .question summary {
+    padding: 0.9rem 1.2rem;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.93rem;
+    color: var(--text);
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+  }
+  .question summary::after { content: '▼'; font-size: 0.7rem; color: var(--muted); transition: transform 0.2s; }
+  .question[open] summary::after { transform: rotate(180deg); }
+  .question summary:hover { background: rgba(255,255,255,0.03); }
+  .question .answer {
+    padding: 0 1.2rem 1rem;
+    color: #cdd9e5;
+    font-size: 0.91rem;
+    border-top: 1px solid var(--border);
+    padding-top: 0.9rem;
+  }
+  .question .answer strong { color: var(--accent2); }
+
+  /* Flow / steps */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+  }
+  .flow-step {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    position: relative;
+  }
+  .flow-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 18px;
+    top: 36px;
+    width: 2px;
+    height: calc(100% + 4px);
+    background: var(--border);
+  }
+  .step-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #000;
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    z-index: 1;
+  }
+  .step-content {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.9rem 1.2rem;
+    margin-bottom: 0.6rem;
+    flex: 1;
+  }
+  .step-content strong { color: var(--text); display: block; margin-bottom: 0.2rem; }
+  .step-content span { color: var(--muted); font-size: 0.88rem; }
+
+  /* Role-based table */
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th { background: rgba(232,160,32,0.15); color: var(--accent); padding: 0.7rem 1rem; text-align: left; font-weight: 600; }
+  td { padding: 0.65rem 1rem; border-bottom: 1px solid var(--border); color: #cdd9e5; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+
+  /* Tips box */
+  .tip-box {
+    background: rgba(63,185,80,0.08);
+    border: 1px solid rgba(63,185,80,0.3);
+    border-radius: 10px;
+    padding: 1.2rem 1.5rem;
+    margin-top: 1rem;
+  }
+  .tip-box .tip-title { color: var(--accent2); font-weight: 700; margin-bottom: 0.5rem; }
+  .tip-box p, .tip-box li { color: #cdd9e5; font-size: 0.91rem; }
+  .tip-box ul { padding-left: 1.2rem; }
+
+  .highlight { color: var(--accent); font-weight: 600; }
+  .tag {
+    display: inline-block;
+    background: rgba(88,166,255,0.12);
+    color: var(--accent3);
+    border: 1px solid rgba(88,166,255,0.3);
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-right: 4px;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">🎓 JNTUK External Viva Voce – Quick Prep Guide</div>
+  <h1>Employee Onboarding Automation<br><span>Using ServiceNow</span></h1>
+  <p>Batch 8 | Dept. of CSE | AIML | Guided by Mr. Y. Ramana Murthy, M.Tech(PhD)</p>
+</header>
+
+<nav>
+  <a href="#overview">Overview</a>
+  <a href="#keyterms">Key Terms</a>
+  <a href="#flow">How It Works</a>
+  <a href="#diagrams">Diagrams</a>
+  <a href="#roles">Roles</a>
+  <a href="#questions">Viva Questions</a>
+  <a href="#tips">Last-Minute Tips</a>
+</nav>
+
+<main>
+
+  <!-- SECTION 1: OVERVIEW -->
+  <section id="overview">
+    <div class="section-title">📌 Project Overview (Explain in 2 Minutes)</div>
+    <div class="card">
+      <p style="font-size:1rem; color:var(--text); margin-bottom:1rem;">
+        <strong style="color:var(--accent)">What is this project about?</strong><br>
+        When a company hires a new employee, there's a lot of work — setting up accounts, assigning laptops, sending emails, getting approvals from managers, etc. Normally, this is done manually with emails, spreadsheets, and phone calls — it's slow and messy.<br><br>
+        Our project <strong>automates all of this</strong> using a platform called <strong>ServiceNow</strong>. The HR fills one online form, and the system automatically handles everything — manager approval, creating the employee's account, assigning assets (laptop, ID card), and sending confirmation emails. No more manual work!
+      </p>
+    </div>
+    <div class="overview-grid">
+      <div class="stat-card">
+        <div class="label">Platform Used</div>
+        <div class="value">ServiceNow (Cloud-based)</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Main Problem Solved</div>
+        <div class="value">Manual, slow, error-prone onboarding</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Key Tool</div>
+        <div class="value">Flow Designer + Service Catalog</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Integration</div>
+        <div class="value">React Frontend via REST API</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: KEY TERMS -->
+  <section id="keyterms">
+    <div class="section-title">📖 Key Terms Explained Simply</div>
+    <div class="term-grid">
+      <div class="term-item">
+        <div class="term-name">ServiceNow</div>
+        <div class="term-def">A cloud-based software platform used by companies to manage IT services and automate business workflows. Think of it as a smart system that handles requests, approvals, and tasks automatically.</div>
+      </div>
+      <div class="term-item">
+        <div class="term-name">Service Catalog</div>
+        <div class="term-def">An online menu/form where users (like HR) can submit requests. In our project, HR fills the "Employee Onboarding Request Form" here. It's like ordering from a restaurant — you fill the form and the kitchen (backend) takes over.</div>
+      </div>
+      <div class="term-item">
+        <div class="term-name">Flow Designer</div>
+        <div class="term-def">A visual drag-and-drop tool in ServiceNow to design automated workflows. We used it to create the step-by-step onboarding process — approval → user creation → asset allocation → email notification.</div>
+      </div>
+      <div class="term-item">
+        <div class="term-name">Workflow Automation</div>
+        <div class="term-def">The process of making a series of tasks happen automatically without human intervention. Once HR submits the form, the entire onboarding process runs on its own.</div>
+      </div>
+      <div class="term-item">
+        <div class="term-name">ACL (Access Control List)</div>
+        <div class="term-def">Security rules that decide who can see or change what data. For example, only HR can submit onboarding requests, only the Manager can approve them.</div>
+      </div>
+      <div class="term-item">
+        <div class="term-name">SLA (Service Level Agreement)</div>
+        <div class="term-def">A deadline/time limit set for completing tasks. In our system, SLAs ensure that approvals and onboarding steps are completed on time. If they're not, alerts are triggered.</div>
+      </div>
+      <div class="term-item">
+        <div class="term-name">REST API</div>
+        <div class="term-def">A way for different software systems to talk to each other over the internet. We used REST APIs so that an external React-based frontend can send onboarding requests to ServiceNow.</div>
+      </div>
+      <div class="term-item">
+        <div class="term-name">User Provisioning</div>
+        <div class="term-def">Automatically creating the new employee's user account in the system and giving them the right access/roles. Our Flow Designer does this automatically after approval.</div>
+      </div>
+      <div class="term-item">
+        <div class="term-name">Asset Allocation</div>
+        <div class="term-def">Assigning physical or digital resources (like a laptop, ID card, or mobile) to the new employee. This is also automated — the Asset Manager approves and the system records it.</div>
+      </div>
+      <div class="term-item">
+        <div class="term-name">UI Policy / Client Script</div>
+        <div class="term-def">Scripts that run on the user's browser to control form behavior. For example, making a field required or hiding/showing a field based on a condition (like showing "Asset Type" only if "Asset Required" is checked).</div>
+      </div>
+      <div class="term-item">
+        <div class="term-name">ITSM</div>
+        <div class="term-def">IT Service Management — a set of practices for managing IT services. ServiceNow is one of the most popular ITSM platforms used globally.</div>
+      </div>
+      <div class="term-item">
+        <div class="term-name">Personal Developer Instance (PDI)</div>
+        <div class="term-def">A free personal copy of ServiceNow given to developers to build and test their projects. We used this to develop and demo our project.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: HOW IT WORKS -->
+  <section id="flow">
+    <div class="section-title">⚙️ How the System Works — Step by Step</div>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <strong>HR Submits the Request</strong>
+          <span>HR logs into ServiceNow, opens the Service Catalog, and fills the Employee Onboarding Request Form with the new employee's details (name, department, role, assets needed).</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <strong>Flow Designer Triggers</strong>
+          <span>Once submitted, the Flow Designer automatically starts the onboarding workflow. The request gets a unique Request ID and status is set to "Pending".</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <strong>Manager Approval</strong>
+          <span>The Manager receives a notification and either Approves or Rejects the request. If approved, the process continues. If rejected, it ends here.</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <strong>Provisioning Happens Automatically</strong>
+          <span>The system simultaneously: (a) Creates the employee's user account, (b) Assigns roles and group memberships, (c) Sends the request to the Asset Manager for asset allocation (laptop, ID card, etc.).</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <strong>Asset Manager Approves Assets</strong>
+          <span>The Asset Manager reviews and approves the asset allocation. The system records which assets are assigned to the employee.</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">6</div>
+        <div class="step-content">
+          <strong>Email Notifications Sent</strong>
+          <span>The employee receives a welcome email. Stakeholders receive updates at each stage. SLAs are tracked to ensure everything is done on time.</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">7</div>
+        <div class="step-content">
+          <strong>Data Stored in ServiceNow Tables</strong>
+          <span>All records — employee details, roles, assets — are stored in custom ServiceNow tables (like a database) for tracking and reporting.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: DIAGRAMS -->
+  <section id="diagrams">
+    <div class="section-title">📊 Diagrams Explained</div>
+
+    <div class="diagram-card">
+      <h3>🏗️ System Architecture Diagram</h3>
+      <p>This shows the <strong>3 layers</strong> of our system:</p>
+      <p><span class="bullet">▶</span> <strong>Client Layer:</strong> The users — HR, Manager, Asset Manager, and a React Web App (future). Each has their own login panel with specific actions.</p>
+      <p><span class="bullet">▶</span> <strong>Application Layer (ServiceNow):</strong> The brain — Service Catalog receives requests, Flow Designer automates approvals and provisioning, SLA Management tracks deadlines, Notification Engine sends emails, REST API connects to external systems.</p>
+      <p><span class="bullet">▶</span> <strong>Database Layer:</strong> ServiceNow's tables store everything — sys_user (employee accounts), sys_user_has_role (roles), sys_user_grmember (group memberships), Employee Assets, Onboarding Requests.</p>
+      <p style="margin-top:0.7rem; color:var(--muted); font-size:0.85rem;">💡 Say: "The architecture follows a 3-tier model — presentation layer, business logic layer, and data layer — all within ServiceNow, with external integration support via REST APIs."</p>
+    </div>
+
+    <div class="diagram-card">
+      <h3>📐 Class Diagram</h3>
+      <p>Shows the <strong>data structure / objects</strong> in our system and how they relate to each other:</p>
+      <p><span class="bullet">▶</span> <strong>User</strong> (is a) → <strong>Employee</strong> — every employee is a user in the system.</p>
+      <p><span class="bullet">▶</span> <strong>Employee</strong> belongs to a <strong>Department</strong> and has a <strong>Role</strong>.</p>
+      <p><span class="bullet">▶</span> <strong>New_Employee_Onboarding_Service</strong> holds the onboarding form data — asset required, laptop required, ID card required, etc.</p>
+      <p><span class="bullet">▶</span> Employee <strong>receives</strong> Employee Assets. The onboarding service submits both onboarding requests and asset requests.</p>
+    </div>
+
+    <div class="diagram-card">
+      <h3>🔩 Component Diagram</h3>
+      <p>Shows the <strong>main software components</strong> and how they interact:</p>
+      <p><span class="bullet">▶</span> <strong>HR/Admin</strong> interacts with User Management and Onboarding Request Management.</p>
+      <p><span class="bullet">▶</span> <strong>Manager/Asset Manager</strong> interacts with Employee Management and Asset Management.</p>
+      <p><span class="bullet">▶</span> All components communicate with the central <strong>Database</strong>.</p>
+      <p style="margin-top:0.7rem; color:var(--muted); font-size:0.85rem;">💡 Say: "The component diagram shows modular design — each functional area is a separate component, making the system scalable and maintainable."</p>
+    </div>
+
+    <div class="diagram-card">
+      <h3>🖥️ Deployment Diagram</h3>
+      <p>Shows <strong>where the software physically runs</strong>:</p>
+      <p><span class="bullet">▶</span> <strong>Client Workstation</strong> (Web Browser): User accesses via HTTP using HTML/JS React Web Client.</p>
+      <p><span class="bullet">▶</span> <strong>Application Server (ServiceNow)</strong>: Hosts the Onboarding Service, Asset Management Service, and Data ServiceNow. Services communicate using REST.</p>
+      <p><span class="bullet">▶</span> <strong>Database Server (ServiceNow)</strong>: Stores all data in ServiceNow Tables and Employee Data DB.</p>
+    </div>
+
+    <div class="diagram-card">
+      <h3>🔄 Activity Diagram</h3>
+      <p>Shows the <strong>flow of actions</strong> from start to finish:</p>
+      <p><span class="bullet">▶</span> Starts with HR submitting the onboarding form.</p>
+      <p><span class="bullet">▶</span> Decision diamond: Approved or Rejected? → Rejected leads to End Flow.</p>
+      <p><span class="bullet">▶</span> If Approved: Three parallel activities happen simultaneously — Employee Records Creation, Email Notification, and Asset Allocation.</p>
+      <p><span class="bullet">▶</span> Results are saved to ServiceNow tables → If error, log it → End.</p>
+    </div>
+
+    <div class="diagram-card">
+      <h3>👤 Use-Case Diagram</h3>
+      <p>Shows <strong>who does what</strong> in the system:</p>
+      <p><span class="bullet">▶</span> <strong>HR</strong>: Submits Onboarding Request, sends Email Notifications.</p>
+      <p><span class="bullet">▶</span> <strong>Manager</strong>: Approves or Rejects requests.</p>
+      <p><span class="bullet">▶</span> <strong>Asset Manager</strong>: Handles Asset Provisioning and Asset Approve/Reject.</p>
+      <p><span class="bullet">▶</span> <strong>Flow Designer</strong> (system actor): Records Employee Details, handles Asset Allocation.</p>
+    </div>
+
+    <div class="diagram-card">
+      <h3>🔁 Sequence Diagram</h3>
+      <p>Shows <strong>the order of messages</strong> between components over time:</p>
+      <p><span class="bullet">1.</span> HR submits request via Service Catalog.</p>
+      <p><span class="bullet">2.</span> Service Catalog triggers onboarding flow in Flow Designer.</p>
+      <p><span class="bullet">3.</span> Manager approves → Flow triggers provisioning.</p>
+      <p><span class="bullet">4.</span> Flow creates: User Record → Role Record → Group Member Record → Asset Record.</p>
+      <p><span class="bullet">5.</span> Approval notification saved to Database.</p>
+      <p><span class="bullet">6.</span> Returns Status 200 OK.</p>
+      <p><span class="bullet">7.</span> Employee receives welcome email.</p>
+    </div>
+  </section>
+
+  <!-- SECTION 5: ROLES TABLE -->
+  <section id="roles">
+    <div class="section-title">👥 Roles in the System</div>
+    <div class="card">
+      <table>
+        <tr>
+          <th>Role</th>
+          <th>What They Do</th>
+          <th>Access</th>
+        </tr>
+        <tr>
+          <td><span class="highlight">HR / Admin</span></td>
+          <td>Submits onboarding requests, manages employee records, views request status</td>
+          <td>Full access to Service Catalog and employee records</td>
+        </tr>
+        <tr>
+          <td><span class="highlight">Manager</span></td>
+          <td>Reviews and approves/rejects onboarding requests</td>
+          <td>Can approve/reject, view requests for their team</td>
+        </tr>
+        <tr>
+          <td><span class="highlight">Asset Manager</span></td>
+          <td>Reviews asset requests, approves/rejects asset allocation</td>
+          <td>Access to asset catalog and allocation records</td>
+        </tr>
+        <tr>
+          <td><span class="highlight">Flow Designer (System)</span></td>
+          <td>Automated actor — creates accounts, assigns roles, triggers notifications</td>
+          <td>Backend system-level access</td>
+        </tr>
+        <tr>
+          <td><span class="highlight">New Employee</span></td>
+          <td>Receives welcome email, gets account and assets</td>
+          <td>Limited access based on assigned role</td>
+        </tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 6: QUESTIONS -->
+  <section id="questions">
+    <div class="section-title">❓ Expected Viva Questions & Answers</div>
+
+    <div class="q-group">
+      <div class="q-group-title">🔵 Basic / Introduction Questions</div>
+
+      <details class="question">
+        <summary>What is the title and objective of your project?</summary>
+        <div class="answer">
+          The title is <strong>"Employee Onboarding Automation Using ServiceNow."</strong> The objective is to eliminate the manual, slow, and error-prone employee onboarding process in organizations by automating tasks like manager approval, user account creation, role assignment, asset allocation, and email notifications — all through the ServiceNow platform.
+        </div>
+      </details>
+
+      <details class="question">
+        <summary>What is ServiceNow and why did you choose it?</summary>
+        <div class="answer">
+          ServiceNow is a <strong>cloud-based platform for IT Service Management (ITSM) and business process automation</strong>. We chose it because it provides built-in tools like Flow Designer, Service Catalog, and Notification Engine that perfectly suit workflow automation. It also has enterprise-grade security through ACLs and roles, supports SLA management, and can integrate with external systems via REST APIs. It's widely used in the IT industry, making this project industry-relevant.
+        </div>
+      </details>
+
+      <details class="question">
+        <summary>What problem does your project solve?</summary>
+        <div class="answer">
+          Traditional onboarding relies on manual emails, spreadsheets, and paperwork — it's slow, error-prone, and hard to track. Tasks like approvals, account setup, and asset allocation are poorly coordinated. Our system solves this by <strong>centralizing and automating the entire onboarding lifecycle</strong> on ServiceNow — reducing manual effort, minimizing errors, and ensuring timely completion through SLA tracking.
+        </div>
+      </details>
+
+      <details class="question">
+        <summary>What is the difference between existing and proposed solution?</summary>
+        <div class="answer">
+          <strong>Existing:</strong> Manual emails and spreadsheets, no tracking, error-prone, no coordination between HR, IT, and managers, costly HR systems for large enterprises.<br><br>
+          <strong>Proposed:</strong> Centralized ServiceNow platform, automated workflow via Flow Designer, real-time status tracking, role-based access control, SLA monitoring, email notifications, and REST API integration for future scalability.
+        </div>
+      </details>
+    </div>
+
+    <div class="q-group">
+      <div class="q-group-title">🟡 Technical Questions</div>
+
+      <details class="question">
+        <summary>What is Flow Designer in ServiceNow?</summary>
+        <div class="answer">
+          Flow Designer is a <strong>no-code/low-code visual tool</strong> in ServiceNow used to automate workflows. You drag and drop actions to create a flow. In our project, Flow Designer handles the entire onboarding process — triggering approvals, creating user records, assigning roles, allocating assets, and sending notifications. It's event-driven: the flow starts when an onboarding record is submitted.
+        </div>
+      </details>
+
+      <details class="question">
+        <summary>What is Service Catalog? How did you use it?</summary>
+        <div class="answer">
+          Service Catalog is a <strong>user-facing portal in ServiceNow where users can submit service requests</strong>. We created an "Employee Onboarding Request Form" in the Service Catalog where HR enters the new employee's name, department, role, and whether assets (laptop, ID card, mobile) are required. When submitted, it creates an onboarding record and triggers the Flow Designer automation.
+        </div>
+      </details>
+
+      <details class="question">
+        <summary>What are ACLs and why are they important?</summary>
+        <div class="answer">
+          ACL stands for <strong>Access Control List</strong>. They are security rules in ServiceNow that define who can read, write, create, or delete records. In our project, ACLs ensure that only HR can submit requests, only the Manager can approve them, and only the Asset Manager can handle asset records. This prevents unauthorized access and maintains data security.
+        </div>
+      </details>
+
+      <details class="question">
+        <summary>What is SLA and how did you implement it?</summary>
+        <div class="answer">
+          SLA (Service Level Agreement) defines the <strong>time limit within which a task must be completed</strong>. We configured SLAs in ServiceNow to track how long approvals and provisioning steps take. If a task is approaching its deadline, the system generates alerts. This ensures the onboarding process doesn't get stuck and is completed efficiently.
+        </div>
+      </details>
+
+      <details class="question">
+        <summary>What are the custom tables you created in ServiceNow?</summary>
+        <div class="answer">
+          We created two main custom tables:<br>
+          <strong>1. New Employee Onboarding Requests</strong> — stores onboarding request details (employee info, status, description).<br>
+          <strong>2. Employee Assets</strong> — stores asset allocation records (assigned to employee, asset type, status).<br>
+          We also used built-in tables like <strong>sys_user</strong> (user accounts), <strong>sys_user_has_role</strong> (role assignments), and <strong>sys_user_grmember</strong> (group memberships).
+        </div>
+      </details>
+
+      <details class="question">
+        <summary>What is a REST API and how did you use it?</summary>
+        <div class="answer">
+          REST API (Representational State Transfer) is a <strong>standard way for different applications to communicate over the internet</strong> using HTTP methods (GET, POST, PUT, DELETE). In our project, we exposed ServiceNow as a REST API endpoint so that an external React-based frontend can submit onboarding requests. This allows the system to be integrated with other enterprise applications in the future.
+        </div>
+      </details>
+
+      <details class="question">
+        <summary>What is a UI Policy and Client Script?</summary>
+        <div class="answer">
+          <strong>UI Policy:</strong> Rules that control form behavior — like making a field mandatory, read-only, or visible/hidden based on conditions. Example: if "Asset Required" is checked, show the "Asset Type" field.<br><br>
+          <strong>Client Script:</strong> JavaScript code that runs in the browser to add dynamic behavior to forms. Example: validating inputs, auto-filling fields, or showing alerts when a user enters invalid data.
+        </div>
+      </details>
+
+      <details class="question">
+        <summary>Which programming language/technology did you use?</summary>
+        <div class="answer">
+          The core platform is <strong>ServiceNow</strong>, which uses <strong>JavaScript</strong> for scripting (Client Scripts, Business Rules, Script Includes). For the external frontend integration, we used <strong>React (JavaScript library)</strong>. The development environment was a <strong>Personal Developer Instance (PDI)</strong> of ServiceNow, with <strong>VS Code</strong> as the code editor.
+        </div>
+      </details>
+    </div>
+
+    <div class="q-group">
+      <div class="q-group-title">🟠 Diagram-Based Questions</div>
+
+      <details class="question">
+        <summary>Explain your System Architecture.</summary>
+        <div class="answer">
+          Our system follows a <strong>3-tier architecture</strong>:<br>
+          <strong>1. Client Layer:</strong> HR, Manager, and Asset Manager access the system through their respective panels. There's also a React Web App planned for future external access.<br>
+          <strong>2. Application Layer (ServiceNow):</strong> Contains the Service Catalog, Flow Designer, SLA Management, Notification Engine, and REST API Layer — all handling business logic.<br>
+          <strong>3. Database Layer:</strong> ServiceNow's built-in database stores all records in tables like sys_user, Employee Assets, and Onboarding Requests. External systems like Email Server, ITSM/Active Directory, and HR System can also integrate.
+        </div>
+      </details>
+
+      <details class="question">
+        <summary>Explain your Class Diagram.</summary>
+        <div class="answer">
+          The class diagram shows the <strong>entities and their relationships</strong>:<br>
+          — <strong>User</strong> is the base class; <strong>Employee</strong> extends it (inheritance).<br>
+          — Employee <strong>belongs to</strong> a Department and <strong>has</strong> a Role.<br>
+          — <strong>New_Employee_Onboarding_Service</strong> is the central class that holds the onboarding form data (assetRequired, laptopRequired, idCardRequired, flow).<br>
+          — It <strong>submits</strong> to both New Employee Onboarding Requests and Employee Assets tables.<br>
+          — Employee <strong>receives</strong> Employee Assets after provisioning.
+        </div>
+      </details>
+
+      <details class="question">
+        <summary>Explain your Sequence Diagram.</summary>
+        <div class="answer">
+          The sequence diagram shows the <strong>time-ordered interaction between components</strong>:<br>
+          1. HR → Service Catalog: Submit request.<br>
+          2. Service Catalog → Flow Designer: Trigger onboarding flow.<br>
+          3. Flow → Manager: Request approval.<br>
+          4. Manager approves → Flow triggers provisioning (creates User Record, Role Record, Group Member Record, Asset Record).<br>
+          5. Approval notification saved to Database.<br>
+          6. Returns Status 200 OK to Flow.<br>
+          7. Employee receives welcome email.
+        </div>
+      </details>
+    </div>
+
+    <div class="q-group">
+      <div class="q-group-title">🔴 Advanced / Tricky Questions</div>
+
+      <details class="question">
+        <summary>What happens if the manager rejects the request?</summary>
+        <div class="answer">
+          If the Manager rejects the request, the Flow Designer stops the onboarding process at that point — no user account is created, no assets are allocated. An email notification is sent to the HR informing them of the rejection. The record is updated with status "Rejected" and stored in the database for audit purposes.
+        </div>
+      </details>
+
+      <details class="question">
+        <summary>How is security maintained in your system?</summary>
+        <div class="answer">
+          Security is maintained through <strong>three layers</strong>:<br>
+          1. <strong>Authentication:</strong> Users log in with credentials to ServiceNow.<br>
+          2. <strong>Role-Based Access Control:</strong> Different roles (HR, Manager, Asset Manager) have different permissions.<br>
+          3. <strong>ACLs (Access Control Lists):</strong> Fine-grained rules that control which records each role can read, write, or modify. For example, HR cannot modify approval records, and Asset Managers cannot see HR-only fields.
+        </div>
+      </details>
+
+      <details class="question">
+        <summary>How is this system scalable?</summary>
+        <div class="answer">
+          The system is scalable because:<br>
+          1. <strong>ServiceNow is cloud-based</strong> — it scales on demand without infrastructure changes.<br>
+          2. <strong>REST API integration</strong> allows any external application to connect to it.<br>
+          3. <strong>Modular design</strong> — new modules (like payroll, background verification) can be added as separate flows without affecting existing ones.<br>
+          4. Custom tables can hold unlimited records.<br>
+          5. The React frontend provides a modern interface for broader user access.
+        </div>
+      </details>
+
+      <details class="question">
+        <summary>What are the limitations of your project?</summary>
+        <div class="answer">
+          1. The React frontend integration is <strong>planned for future implementation</strong> (not fully built in this phase).<br>
+          2. The system depends on <strong>ServiceNow's internet connectivity</strong> — offline access is not supported.<br>
+          3. The Personal Developer Instance has <strong>limited performance</strong> compared to a production instance.<br>
+          4. Advanced features like payroll integration or background verification are not included in the current scope.
+        </div>
+      </details>
+
+      <details class="question">
+        <summary>What is the difference between a Business Rule and a Client Script?</summary>
+        <div class="answer">
+          <strong>Business Rule:</strong> Server-side script that runs on the ServiceNow server. Used for backend logic — like automatically setting a field value when a record is saved, or triggering actions after database operations.<br><br>
+          <strong>Client Script:</strong> Runs in the user's browser (client-side). Used for UI behavior — like validating form inputs, hiding/showing fields, or alerting the user. Client Scripts don't have access to the database directly.
+        </div>
+      </details>
+
+      <details class="question">
+        <summary>Why did you use React for the frontend instead of ServiceNow's portal?</summary>
+        <div class="answer">
+          ServiceNow has its own portals (Service Portal, Employee Center), but they are limited to ServiceNow's environment. We planned a <strong>React-based external frontend</strong> to demonstrate how the system can be accessed by organizations that want a <strong>custom-branded interface</strong> outside ServiceNow. React is also more flexible, modern, and widely used in web development, making integration via REST APIs a practical real-world use case.
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- SECTION 7: TIPS -->
+  <section id="tips">
+    <div class="section-title">🚀 Last-Minute Tips for the Viva</div>
+    <div class="tip-box">
+      <div class="tip-title">✅ How to Present Your Project (Opening Statement)</div>
+      <p>Say this confidently:<br><br>
+      <em>"Our project is 'Employee Onboarding Automation Using ServiceNow.' The goal is to replace the manual, time-consuming employee onboarding process with an automated system. We used ServiceNow's Service Catalog for request submission, Flow Designer for workflow automation, and SLAs for tracking. The system automates manager approval, user account creation, role assignment, asset allocation, and email notifications — reducing human effort and errors significantly."</em></p>
+    </div>
+    <div class="tip-box" style="margin-top:1rem; background:rgba(88,166,255,0.08); border-color:rgba(88,166,255,0.3);">
+      <div class="tip-title" style="color:var(--accent3);">💡 Key Points to Remember</div>
+      <ul>
+        <li>Always mention <strong>3 layers</strong> when explaining architecture — Client, Application (ServiceNow), Database.</li>
+        <li>Flow Designer is the <strong>heart</strong> of your project — know it well.</li>
+        <li>ACLs = Security. SLAs = Time tracking. Service Catalog = Input form.</li>
+        <li>The system saves time, reduces errors, and is centralized — repeat these benefits.</li>
+        <li>If asked about limitations — be honest and mention future scope (React integration, payroll).</li>
+        <li>For diagrams — always explain the <strong>flow of data/control</strong>, not just what's drawn.</li>
+        <li>Mention that you used a <strong>Personal Developer Instance (PDI)</strong> to build and test.</li>
+      </ul>
+    </div>
+    <div class="tip-box" style="margin-top:1rem; background:rgba(248,81,73,0.08); border-color:rgba(248,81,73,0.3);">
+      <div class="tip-title" style="color:#f85149;">⚠️ Common Mistakes to Avoid</div>
+      <ul>
+        <li>Don't confuse Flow Designer with Workflow Editor (older tool) — they may ask the difference.</li>
+        <li>Don't say "we used a database" without specifying "ServiceNow's built-in tables."</li>
+        <li>Don't forget to mention SLAs — they show the system is production-grade.</li>
+        <li>If you don't know an answer, say "That is beyond the current scope of our project" — don't guess wrongly.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+</body>
+</html>
